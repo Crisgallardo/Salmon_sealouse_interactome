@@ -1,0 +1,152 @@
+{
+  "_nota": "Fuente única del dashboard. Solo cifras que salen de análisis ya corridos o de documentos recibidos. Lo que vale null se muestra como pendiente y nunca se rellena.",
+  "titulo": "Caligus × Salmo interactome",
+  "lema": "El mejor modelo no es el mejor candidato.",
+  "resumen": "Búsqueda de un antígeno vacunal en el piojo de mar <i>Caligus rogercresseyi</i> para <i>Salmo salar</i>: de un cribado estructural de interacciones a tres constructos recombinantes en síntesis. Los candidatos son inhibidores de proteasa del tipo Kunitz/BPTI secretados por el parásito.",
+  "actualizado": "2026-12-28",
+  "computo": "Modal (Boltz-2 2.2.1, A100 40 GB) + local",
+  "protocolo_url": "https://github.com/Crisgallardo/Salmon_sealouse_interactome/blob/main/analysis/README.md",
+  "repo_url": "https://github.com/Crisgallardo/Salmon_sealouse_interactome",
+
+  "tiles": [
+    { "label": "Proteoma de trabajo", "valor": "39.721", "sub": "secuencias del genoma v2" },
+    { "label": "Predicciones del cribado", "valor": "12.451", "sub": "Boltz-2, 256 h de A40" },
+    { "label": "Hits del cribado", "valor": "177", "sub": "5,07% en el brazo F1" },
+    { "label": "Candidatos Kunitz", "valor": "3", "sub": "de 17 cadenas del piojo" },
+    { "label": "Complejos modelados aquí", "valor": "5", "sub": "15 modelos cada uno" },
+    { "label": "Mejor iptm", "valor": "0,912", "sub": "031639 × factor B" },
+    { "label": "Constructos encargados", "valor": "3", "sub": "GenScript U6047886G0" },
+    { "label": "Proteína purificada", "valor": null, "sub": "espera los plásmidos" }
+  ],
+
+  "hallazgos": [
+    ["El residuo P1 decide.", "En los tres candidatos el residuo con más contactos cae justo después de la segunda cisteína del dominio. Solo 031639 lleva arginina ahí y forma un puente salino de 2,73 Å; los otros dos llevan leucina y no alcanzan el ácido del bolsillo."],
+    ["El mejor modelo no es el mejor candidato.", "031639 gana en iptm (0,912) y en error de interfaz (0,73 Å), pero es 0,00% en los dos estadios de Chalimus y se une a 32 de 48 serina proteasas de salmón evaluadas. Vuelve al proyecto como control positivo, no como antígeno."],
+    ["Hubo un artefacto, pero de anotación.", "Crog2_033262 entró al cribado anotado como un fragmento de 72 aminoácidos con un dominio Kunitz. Son al menos 324 aminoácidos con cuatro dominios, y su mal puntaje de secreción salió de ese modelo truncado. Corregirlo cambió el orden de los candidatos."],
+    ["Asp277 no es el Asp189 de tripsina.", "El equivalente es Asp225, que queda a 10,37 Å del P1 y no participa; el factor B tiene una inserción de dos residuos en ese lazo. Esto corrige una afirmación anterior de este mismo proyecto."],
+    ["La anomalía de los dos dominios es específica del factor B.", "Contra tripsina II, 017961 une con un solo dominio (558 contactos, 24 residuos) frente a 1.076 contactos repartidos entre sus dos dominios contra factor B, y su pLDDT sube de 0,799 a 0,869. Eso debilita el complejo con factor B."],
+    ["La abundancia manda la elección del antígeno.", "017961 llega a 78% y 033262 a 42% en los estadios adheridos, que son el único momento en que el salmón puede ver una proteína secretada del parásito. Para una vacuna eso pesa más que la calidad del modelo."],
+    ["Ningún proveedor cotizó la proteína.", "De cuatro empresas consultadas, ProtTech y Biomatik declinaron por la conectividad de los puentes disulfuro, GenScript no respondió la consulta de proteína y Synbio quedó abierta. Nadie garantiza el plegamiento."],
+    ["Los dominios Kunitz no se leen de la secuencia.", "Comparten solo 25 a 57% de identidad entre sí, así que la especificidad del inhibidor no se puede inferir del alineamiento y hay que modelar cada complejo."]
+  ],
+
+  "fases": [
+    { "num": "1", "titulo": "Cribado estructural", "estado": "done",
+      "texto": "Segunda ronda de co-plegamiento masivo de cadenas del piojo contra socios de salmón, hecha por Steven Roberts.",
+      "detalle": "12.451 predicciones de Boltz-2 en 256 horas de A40. Regla de llamada: ipSAE ≥ 0,7007 y pLDDT de interfaz ≥ 78,39, calibrada contra un brazo nulo. El brazo F1 dio 177 hits sobre 3.491 pares (5,07%), 103 veces sobre el fondo." },
+    { "num": "2", "titulo": "Elección de candidatos", "estado": "done",
+      "texto": "Reordenamiento de los hits Kunitz por anotación corregida, abundancia por estadio y promiscuidad.",
+      "detalle": "Tres criterios independientes movieron al líder original: promiscuidad de 031639 (32 de 48 serina proteasas), anotación truncada de 033262 (72 aa con un dominio frente a 324 con cuatro) y expresión nula de 031639 en los estadios adheridos." },
+    { "num": "3", "titulo": "Modelación de complejos", "estado": "done",
+      "texto": "Co-plegamiento dirigido de cada candidato contra el factor B y contra su mejor socio propio.",
+      "detalle": "Boltz-2 2.2.1 en A100 de 40 GB, 3 semillas × 5 muestras de difusión por complejo, MSA en el servidor público de ColabFold, bandera --no_kernels. Las corridas se repitieron y reprodujeron hasta el cuarto decimal salvo en 017961." },
+    { "num": "4", "titulo": "Diseño de constructos", "estado": "done",
+      "texto": "Tres marcos de lectura con señal DsbA para exportación al periplasma y cola de histidinas.",
+      "detalle": "Señal DsbA de 19 residuos (exportación co-traduccional por SRP), dominio o proteína madura, LEHHHHHH y codón de término. NdeI en 5' y XhoI en 3'. Codones optimizados para E. coli, sin sitios internos para doce enzimas ni homopolímeros de seis bases." },
+    { "num": "5", "titulo": "Síntesis de genes", "estado": "in_progress",
+      "texto": "Tres plásmidos en pET-28a(+) encargados a GenScript; producción autorizada el 24 de diciembre.",
+      "detalle": "Orden U6047886G0, producto FLASH, 8 días hábiles, entrega de 4 µg por plásmido liofilizado. Las tres secuencias finales fueron verificadas contra el diseño antes de autorizar: cada ORF traduce exacto y no tiene sitios internos de las enzimas de clonamiento." },
+    { "num": "6", "titulo": "Expresión y purificación", "estado": "todo",
+      "texto": "Transformación en BL21(DE3) y en SHuffle T7 Express, inducción, choque osmótico y níquel.",
+      "detalle": "El citoplasma de BL21(DE3) es reductor y no forma puentes disulfuro; por eso la señal DsbA dirige al periplasma, que es oxidante. SHuffle T7 Express entra como alternativa de citoplasma oxidante. La medición que decide es masa intacta por LC-MS: seis dalton menos que la forma reducida para tres puentes, doce para seis." },
+    { "num": "7", "titulo": "Ensayo de inhibición", "estado": "todo",
+      "texto": "Medir si las proteínas plegadas inhiben de verdad la proteasa que el modelo predice.",
+      "detalle": "Tripsina bovina con sustrato cromogénico y aprotinina como control. Ninguno de los pares predichos se ha observado in vivo ni se ha medido su unión." },
+    { "num": "8", "titulo": "Inmunización", "estado": "todo",
+      "texto": "Evaluar la respuesta de anticuerpo en salmón del Atlántico contra el antígeno producido.",
+      "detalle": "Depende de que los pasos 6 y 7 confirmen una proteína plegada y activa. Sin eso no hay antígeno que probar." }
+  ],
+
+  "candidatos": [
+    { "id": "Crog2_031639", "forma": "dominio Kunitz", "aa": 57, "cys": 6, "puentes": 3, "p1": "Arg16",
+      "chalimus": "0,00%", "rol": "control positivo",
+      "nota": "El complejo mejor predicho de los tres y el único con química canónica de inhibidor tipo tripsina. Descartado como antígeno por ausencia en los estadios adheridos y por promiscuidad." },
+    { "id": "Crog2_033262", "forma": "cuarto dominio de una proteína de 324 aa", "aa": 64, "cys": 6, "puentes": 3, "p1": "Leu20",
+      "chalimus": "42%", "rol": "candidato",
+      "nota": "Entró al cribado mal anotado como fragmento de 72 aa con un dominio. El extremo 5' de la secuencia sigue sin resolverse." },
+    { "id": "Crog2_017961", "forma": "proteína madura, dos dominios en tandem", "aa": 141, "cys": 12, "puentes": 6, "p1": "Leu28",
+      "chalimus": "78%", "rol": "candidato",
+      "nota": "El más abundante en los estadios adheridos. Contra el factor B abraza la proteasa con sus dos dominios; contra tripsina II usa uno solo, lo que sugiere que el complejo con factor B era espurio." }
+  ],
+
+  "complejos": [
+    { "par": "031639 × factor B", "iptm": "0,912", "ipde": "0,73 Å", "p1": "Arg16", "dist": "2,73 Å", "foco": true },
+    { "par": "033262 D4 × factor B", "iptm": "0,824", "ipde": "1,99 Å", "p1": "Leu20", "dist": "sin contacto", "foco": false },
+    { "par": "033262 D4 × LOC106610912", "iptm": "0,864", "ipde": "1,53 Å", "p1": "Leu20", "dist": "6,26 Å", "foco": false },
+    { "par": "017961 × factor B", "iptm": "0,797", "ipde": "6,64 Å", "p1": "Leu28", "dist": "sin contacto", "foco": false },
+    { "par": "017961 × tripsina II", "iptm": "0,850", "ipde": "5,98 Å", "p1": "Leu28", "dist": "5,94 Å", "foco": false }
+  ],
+
+  "interfaces": [
+    { "complejo": "031639 × factor B", "contactos": 699, "res_inh": 21, "res_prot": 34, "dmin": "2,46 Å" },
+    { "complejo": "033262 D4 × factor B", "contactos": 760, "res_inh": 28, "res_prot": 38, "dmin": "1,95 Å" },
+    { "complejo": "017961 × factor B", "contactos": 1076, "res_inh": 43, "res_prot": 53, "dmin": "1,60 Å" }
+  ],
+  "interfaces_nota": "Contactos con corte a 5 Å entre átomos pesados, el mismo para los tres. Una interfaz grande no es una interfaz buena: 017961 tiene la mayor superficie y el peor error de interfaz.",
+
+  "cribado": {
+    "fuente": "Roberts, segunda ronda, 28 de noviembre de 2026",
+    "regla": "ipSAE ≥ 0,7007 y pLDDT de interfaz ≥ 78,39",
+    "brazos": [
+      { "brazo": "F1 (filtrado)", "pares": 3491, "hits": 177, "tasa": "5,07%" },
+      { "brazo": "F2 (ampliado)", "pares": 5683, "hits": 33, "tasa": "0,581%" },
+      { "brazo": "R1 (nulo)", "pares": 2040, "hits": 1, "tasa": "0,049%" }
+    ],
+    "familias": [
+      { "familia": "Cistatinas", "pct": 67.7 },
+      { "familia": "TIMP", "pct": 25.0 },
+      { "familia": "Kunitz", "pct": 7.6 },
+      { "familia": "Serpinas", "pct": 0.2 }
+    ],
+    "enriquecimiento": "103 veces sobre el fondo del brazo nulo",
+    "aviso": "El área bajo la curva de la superficie enterrada fue 0,351, o sea anti-predictiva: una interfaz grande predice peor que el azar cuál par es real."
+  },
+
+  "constructos": [
+    { "nombre": "Crog2_031639_D_DsbA_His", "aa": 84, "pb": 255, "gc": "48,6%", "plasmido": 5548 },
+    { "nombre": "Crog2_033262_D4_DsbA_His", "aa": 91, "pb": 276, "gc": "50,4%", "plasmido": 5569 },
+    { "nombre": "Crog2_017961_mat_DsbA_His", "aa": 168, "pb": 507, "gc": "52,9%", "plasmido": 5800 }
+  ],
+  "pedido": {
+    "orden": "U6047886G0",
+    "proveedor": "GenScript",
+    "estado": "Producción autorizada el 24 de diciembre de 2026.",
+    "plazo": "8 días hábiles",
+    "entrega": "3 plásmidos en pET-28a(+), 4 µg cada uno, liofilizados",
+    "nota": "El ATG interno del sitio NdeI fue removido por el proveedor para evitar una metionina duplicada; eso es correcto porque la señal DsbA debe quedar en el extremo N absoluto. La cotización paralela U6413858G0, con clonamiento sin costuras, quedó anulada."
+  },
+  "constructos_nota": "Cada ORF parte en el sitio NdeI, traduce exacto a la proteína prevista y termina con la cola de histidinas seguida de su propio codón de término antes del XhoI, de modo que la cola del vector no se traduce. Verificado sobre las secuencias finales de GenScript antes de autorizar producción.",
+
+  "entradas": [
+    { "nombre": "Proteoma de trabajo de C. rogercresseyi (39.721 secuencias)", "estado": "en el repositorio" },
+    { "nombre": "Genoma a escala cromosómica v2, 21 cromosomas y 23.686 genes codificantes", "estado": "publicado en 2021 desde este laboratorio" },
+    { "nombre": "Transcriptoma de novo Illumina (63.444 contigs)", "estado": "datos propios, no publicados" },
+    { "nombre": "Transcriptoma nanopore por estadio: copepodito, macho y hembra (29.586 contigs)", "estado": "datos propios, no publicados" },
+    { "nombre": "Expresión por estadio, de nauplio a adultos", "estado": "datos propios, no publicados" },
+    { "nombre": "Datos del cribado de Roberts (caligus_ppi_v2_datos.xlsx)", "estado": "en el repositorio" }
+  ],
+
+  "pendientes": [
+    { "id": "extremo5", "titulo": "El extremo 5' de Crog2_033262 sigue abierto",
+      "texto": "Dos contigs nanopore que solapan la región terminan 55 y 58 nucleótidos antes del inicio de contig7975, en el mismo punto donde se acabó la cobertura de lecturas. Tres fuentes independientes paran ahí. Necesita la accesión ENA GAZX01025677, el FASTA del genoma v2, o un 5' RACE." },
+    { "id": "metilacion", "titulo": "El cruce con la metilación diferencial está bloqueado",
+      "texto": "Roberts publicó 3.213, 50 y 13 posiciones diferencialmente metiladas entre machos y hembras a umbrales de 10, 20 y 25%. Los dos conjuntos tienen 21 cromosomas, pero uno los nombra CP045890.1 y el otro Chr1, y la correspondencia no es secuencial: Chr11 mide 35,7 Mb, incompatible con la undécima accesión. Hace falta el informe de ensamblaje de NCBI." },
+    { "id": "union", "titulo": "Ningún par se ha observado in vivo",
+      "texto": "Todo candidato descansa en estructura predicha, abundancia de transcrito y predicción de péptido señal. No hay medición de unión ni de inhibición." }
+  ],
+
+  "decisiones_abiertas": [
+    "Si 017961 se expresa mal por su tamaño y sus seis puentes, ¿se pasa a producir solo su segundo dominio, o se cambia de sistema de expresión?",
+    "El blanco probable de 033262 y 017961, con leucina en P1, son proteasas digestivas del salmón tipo quimotripsina. Ninguna de las corridas hechas lo testea, porque los tres socios usados tenían bolsillo para arginina.",
+    "Si GenScript entrega y la proteína no pliega, queda decidir entre refolding propio, cambio a SHuffle como ruta principal, o binders sintéticos."
+  ],
+
+  "decisiones_resueltas": [
+    "El antígeno se elige por abundancia en los estadios adheridos, no por interferencia con el complemento. La justificación del proyecto cambió; la conveniencia de producirlos, no.",
+    "031639 vuelve como control positivo del ensayo de expresión, no como candidato a antígeno.",
+    "Se produce en casa en vez de contratar la proteína: ningún proveedor cotizó y ninguno garantiza el plegamiento.",
+    "Se exporta al periplasma con señal DsbA en vez de plegar en el citoplasma, porque el citoplasma de BL21(DE3) es reductor.",
+    "Se encarga el gen sintético en pET-28a(+) con NdeI y XhoI, y no el clonamiento sin costuras: la cotización U6413858G0 quedó anulada.",
+    "Las secuencias se envían como aminoácidos para que el proveedor optimice codones, en vez de mandar el ADN ya optimizado."
+  ]
+}
